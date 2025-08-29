@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Facial Rejuvenation — Booking</title>
+<style>
+  :root{
+    --bg:#f6f7fb;
+    --card:#ffffff;
+    --ink:#0f1a17;
+    --muted:#6d7980;
+    --accent:#28d07f;
+    --ring:rgba(40,208,127,.25);
+    --spa1:#f0fbf7;
+    --spa2:#eef3ff;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "SF Pro Display", Segoe UI, Roboto, "Helvetica Neue", Arial;
+    color:var(--ink);
+    background:
+      radial-gradient(55vw 55vw at 90% -10%, var(--spa2) 0, transparent 60%),
+      radial-gradient(55vw 55vw at -10% 110%, var(--spa1) 0, transparent 60%),
+      var(--bg);
+  }
+
+  /* Header */
+  .hero{
+    width:100%;
+    background:linear-gradient(135deg,#e8fff5 0%, #eef3ff 100%);
+    border-bottom:1px solid #eef1f5;
+  }
+  .hero-inner{
+    max-width:760px; margin:0 auto; padding:22px 16px 18px;
+    display:flex; align-items:center; gap:14px;
+  }
+  .logo{
+    width:42px; height:42px; border-radius:12px;
+    display:grid; place-items:center; background:#fff;
+    box-shadow:0 8px 24px rgba(16,24,40,.08);
+  }
+  .logo svg{width:26px; height:26px}
+  .brand{font-weight:900; letter-spacing:.3px; font-size:20px}
+
+  .app{min-height:100dvh; display:flex; flex-direction:column; align-items:center; padding:16px 14px 28px; transition:filter .35s ease}
+  .grid{width:100%; max-width:760px; display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:14px}
+  @media (min-width:800px){ .grid{grid-template-columns:repeat(4,1fr)} }
+
+  .card{
+    background:var(--card);
+    border-radius:16px;
+    box-shadow:0 10px 30px rgba(16,24,40,.08);
+    padding:10px;
+    outline:1px solid rgba(0,0,0,.05);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .thumb{
+    position:relative;
+    aspect-ratio:1/1;
+    border-radius:14px;
+    overflow:hidden;
+    cursor:pointer;
+    display:block;
+    background:#e9edf3;
+  }
+  .thumb img{
+    width:100%; height:100%; object-fit:cover; display:block;
+    transition:transform .25s ease;
+    transform:scale(1.02);
+  }
+  .thumb:active img{ transform:scale(1) }
+  .name{font-weight:800; font-size:14px; margin:0 4px 6px}
+
+  /* Veil + expanding detail */
+  .veil{position:fixed; inset:0; background:rgba(8,12,16,.24); backdrop-filter:saturate(120%) blur(2px); opacity:0; pointer-events:none; transition:opacity .25s ease; z-index:40}
+  .veil.show{opacity:1; pointer-events:auto}
+
+  .detail{
+    position:fixed; inset:auto auto 0 0; width:100vw; height:100dvh;
+    transform-origin:top left; opacity:0; display:none; z-index:60;
+  }
+  .detail.show{display:block; opacity:1}
+  .panel{position:absolute; inset:0; background:#fff; border-radius:18px; box-shadow:0 24px 60px rgba(0,0,0,.2); display:flex; flex-direction:column}
+
+  .hero-img{
+    position:relative; width:100%; height:38vh; min-height:220px; max-height:360px; overflow:hidden; border-radius:18px 18px 0 0;
+  }
+  .hero-img img{width:100%; height:100%; object-fit:cover; display:block}
+  .hero-overlay{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,.0) 30%, rgba(0,0,0,.35) 100%); }
+  .hero-text{ position:absolute; left:16px; bottom:14px; color:#fff; }
+  .badge{
+    display:inline-block; background:rgba(255,255,255,.85); color:#0e2c22;
+    border-radius:999px; padding:6px 10px; font-weight:800; font-size:12px; backdrop-filter:blur(2px);
+  }
+  .p-title{font-weight:900; font-size:20px; margin-top:6px}
+
+  .p-body{padding:16px 18px 10px; display:grid; gap:14px; overflow:auto}
+  .info{
+    background:#f8fbfd; border:1px solid #edf1f5;
+    border-radius:14px; padding:14px; line-height:1.55; color:#31373d; font-size:14px;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px}
+  .chip{
+    border-radius:999px; border:1px solid #e6eee9; background:#f5fbf8;
+    padding:6px 10px; font-size:12px; color:#144a35; font-weight:700;
+  }
+  .done{
+    margin:6px 18px 18px; border:none; border-radius:14px;
+    padding:14px 16px; background:var(--accent); color:#032015;
+    font-weight:900; font-size:15px; box-shadow:0 14px 28px var(--ring); cursor:pointer;
+  }
+  .done:active{ transform:translateY(1px) }
+
+  /* Confirmation — circular progress ring + drawing check (no text) */
+  .blur{filter:blur(6px) saturate(90%)}
+  .confirm{position:fixed; inset:0; display:grid; place-items:center; background:rgba(10,12,15,.35); backdrop-filter:blur(2px); z-index:80; opacity:0; pointer-events:none; transition:opacity .25s ease}
+  .confirm.show{opacity:1; pointer-events:auto}
+
+  .ring{
+    width:140px; height:140px; border-radius:50%;
+    background:#ffffff; box-shadow:0 16px 50px rgba(0,0,0,.22);
+    display:grid; place-items:center;
+  }
+  .ring svg{ width:108px; height:108px; display:block }
+
+  .trail{ stroke:#e9f6ef; stroke-width:10; fill:none; }
+  .progress{
+    stroke:var(--accent); stroke-width:10; fill:none; stroke-linecap:round;
+    transform:rotate(-90deg); transform-origin:50% 50%;
+    stroke-dasharray: 314; stroke-dashoffset: 314; /* 2πr for r=50 */
+    animation: ringfill 900ms ease forwards;
+    filter: drop-shadow(0 0 10px rgba(40,208,127,.35));
+  }
+  @keyframes ringfill { to { stroke-dashoffset:0; } }
+
+  .check{
+    fill:none; stroke:#ffffff; stroke-width:9; stroke-linecap:round; stroke-linejoin:round;
+    stroke-dasharray: 120; stroke-dashoffset:120;
+    animation: checkdraw 600ms ease forwards 900ms; /* starts after ring */
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,.25));
+  }
+  @keyframes checkdraw { to { stroke-dashoffset:0; } }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M19.5 3.5c-6 1-10.5 4.5-12 9.5 3.5-2.5 7-3 12-3-1.5 6-6 9-12 9" stroke="#28d07f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="brand">Facial Rejuvenation</div>
+    </div>
+  </header>
+
+  <main class="app" id="app">
+    <section class="grid" id="grid">
+      <!-- Eyes -->
+      <article class="card" data-title="Eyes" data-time="~ 30–45 min" data-text="Gentle eye-area refresh: lash lift and soft smoothing around eyelids and under-eyes for a rested, bright look." data-img="https://tryonnix.ai/wp-content/themes/facesense/assets/media/img/eyelash_3.png">
+        <a class="thumb" role="button" tabindex="0">
+          <img alt="Eyes treatment" src="https://tryonnix.ai/wp-content/themes/facesense/assets/media/img/eyelash_3.png"/>
+        </a>
+        <div class="name">Eyes</div>
+      </article>
+
+      <!-- Nose -->
+      <article class="card" data-title="Nose" data-time="~ 25–40 min" data-text="Non-surgical refinement to balance bridge and tip. Subtle profile harmonization with minimal downtime." data-img="https://www.davidjohnsonoxfordplasticsurgeon.co.uk/media/13jdpdy3/nose-reshaping.jpg?anchor=center&mode=crop&width=576&height=576&rnd=132373826929970000">
+        <a class="thumb" role="button" tabindex="0">
+          <img alt="Nose refinement" src="https://www.davidjohnsonoxfordplasticsurgeon.co.uk/media/13jdpdy3/nose-reshaping.jpg?anchor=center&mode=crop&width=576&height=576&rnd=132373826929970000"/>
+        </a>
+        <div class="name">Nose</div>
+      </article>
+
+      <!-- Lips -->
+      <article class="card" data-title="Lips" data-time="~ 20–30 min" data-text="Soft hydration and contour definition for natural shape and glow. No heavy look — just fresh, healthy lips." data-img="https://fineskin.ch/wp-content/uploads/2022/04/russian_lips2.jpg">
+        <a class="thumb" role="button" tabindex="0">
+          <img alt="Lips treatment" src="https://fineskin.ch/wp-content/uploads/2022/04/russian_lips2.jpg"/>
+        </a>
+        <div class="name">Lips</div>
+      </article>
+
+      <!-- Full Face -->
+      <article class="card" data-title="Full Face" data-time="~ 60–90 min" data-text="Light full-face harmonization: tone & texture refresh with balanced features for a calm, well-rested appearance." data-img="https://i.ibb.co/Ng2RjXmC/1.png">
+        <a class="thumb" role="button" tabindex="0">
+          <img alt="Full face harmonization" src="https://i.ibb.co/Ng2RjXmC/1.png"/>
+        </a>
+        <div class="name">Full Face</div>
+      </article>
+    </section>
+  </main>
+
+  <!-- Backdrop + expanding detail -->
+  <div class="veil" id="veil"></div>
+  <div class="detail" id="detail" aria-hidden="true">
+    <div class="panel">
+      <div class="hero-img">
+        <img id="d-img" src="" alt="Treatment preview"/>
+        <div class="hero-overlay"></div>
+        <div class="hero-text">
+          <span class="badge" id="d-badge">Treatment</span>
+          <div class="p-title" id="d-title">Area</div>
+        </div>
+      </div>
+      <div class="p-body">
+        <div class="chips"><span class="chip" id="d-time">~ 45 min</span></div>
+        <div class="info" id="d-text">…</div>
+      </div>
+      <button class="done" id="doneBtn">Done</button>
+    </div>
+  </div>
+
+  <!-- Confirmation overlay with circular progress and animated check (no text) -->
+  <div class="confirm" id="confirm" aria-hidden="true">
+    <div class="ring" aria-hidden="true">
+      <svg id="confirmSvg" viewBox="0 0 120 120">
+        <!-- content injected on open to restart animations -->
+      </svg>
+    </div>
+  </div>
+
+<script>
+  const app    = document.getElementById('app');
+  const grid   = document.getElementById('grid');
+  const veil   = document.getElementById('veil');
+  const detail = document.getElementById('detail');
+  const done   = document.getElementById('doneBtn');
+  const confirmBox = document.getElementById('confirm');
+  const confirmSvg = document.getElementById('confirmSvg');
+
+  const dBadge = document.getElementById('d-badge');
+  const dTitle = document.getElementById('d-title');
+  const dTime  = document.getElementById('d-time');
+  const dText  = document.getElementById('d-text');
+  const dImg   = document.getElementById('d-img');
+
+  // open detail from thumbnail (FLIP)
+  function openFrom(el){
+    const card = el.closest('.card');
+    if(!card) return;
+
+    // Fill content
+    dBadge.textContent = card.dataset.title + " • Treatment";
+    dTitle.textContent = card.dataset.title;
+    dTime.textContent  = card.dataset.time || "~ 30 min";
+    dText.textContent  = card.dataset.text || "";
+    dImg.src           = card.dataset.img || "";
+
+    const origin = el.getBoundingClientRect();
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const scaleX = origin.width / vw;
+    const scaleY = origin.height / vh;
+    const tx = origin.left, ty = origin.top;
+
+    detail.style.transform = `translate(${tx}px, ${ty}px) scale(${scaleX}, ${scaleY})`;
+    detail.style.transition = 'none';
+    detail.classList.add('show');
+    veil.classList.add('show');
+
+    requestAnimationFrame(()=>{
+      detail.style.transition = 'transform .35s cubic-bezier(.2,.7,.2,1), opacity .2s ease';
+      detail.style.transform = 'translate(0,0) scale(1,1)';
+    });
+
+    veil.onclick = closeDetail;
+    window.addEventListener('keydown', escClose);
+  }
+
+  function closeDetail(){
+    detail.style.transition = 'opacity .2s ease';
+    detail.style.opacity = '0';
+    veil.classList.remove('show');
+    setTimeout(()=>{
+      detail.classList.remove('show');
+      detail.style.opacity = '';
+      detail.style.transform = '';
+      detail.style.transition = '';
+    }, 200);
+    window.removeEventListener('keydown', escClose);
+  }
+  function escClose(e){ if(e.key==='Escape') closeDetail(); }
+
+  // open handlers (works on mobile & desktop)
+  function clickableOpen(e){
+    const thumb = e.target.closest('.thumb');
+    if(thumb){ e.preventDefault(); openFrom(thumb); }
+  }
+  grid.addEventListener('click', clickableOpen);
+  grid.addEventListener('touchstart', clickableOpen, {passive:true});
+
+  // Build ring SVG fresh each time to restart CSS animations
+  function buildConfirmSvg(){
+    confirmSvg.innerHTML = `
+      <circle class="trail" cx="60" cy="60" r="50"></circle>
+      <circle class="progress" cx="60" cy="60" r="50"></circle>
+      <path class="check" d="M36 62 L55 82 L88 46"></path>
+    `;
+  }
+
+  // Done → blur + ring + animated check
+  done.addEventListener('click', (e)=>{
+    e.preventDefault();
+    closeDetail();
+
+    // show confirm and (re)inject paths to restart animations
+    buildConfirmSvg();
+    app.classList.add('blur');
+    confirmBox.classList.add('show');
+
+    // close on tap or auto
+    confirmBox.addEventListener('click', hideConfirm, { once:true });
+    setTimeout(hideConfirm, 1900);
+  });
+
+  function hideConfirm(){
+    confirmBox.classList.remove('show');
+    app.classList.remove('blur');
+  }
+</script>
+</body>
+</html>
